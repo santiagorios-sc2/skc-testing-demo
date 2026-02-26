@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Gestión de Tareas SKC</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background: #f4f4f4;
+      }
+      .container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 400px;
+      }
+      .task-item {
+        padding: 8px;
+        border-bottom: 1px solid #eee;
+      }
+      .Alta {
+        color: red;
+        font-weight: bold;
+      }
+      .Media {
+        color: orange;
+      }
+      .Baja {
+        color: green;
+      }
+    </style>
+  </head>
+<div class="container">
+        <h1>Tareas SKC</h1>
+        <input type="text" id="task-title" placeholder="Nombre de tarea">
+        <input type="number" id="task-days" placeholder="Días">
+        <button id="btn-add" onclick="addTask()">Agregar</button>
+        
+        <div id="task-list"></div> 
+    </div>
+
+    <script>
+        async function addTask() {
+            const title = document.getElementById('task-title').value;
+            const days = document.getElementById('task-days').value;
+            const res = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ title, days: parseInt(days) })
+            });
+            const task = await res.json();
+            
+            // AQUÍ CREAMOS EL ELEMENTO
+            const div = document.createElement('div');
+            div.className = 'clase-tarea'; // ESTA ES LA CLAVE
+            div.innerHTML = `<strong>${task.title}</strong> - Prioridad: ${task.priority}`;
+            document.getElementById('task-list').appendChild(div);
+        }
+    </script>
+  </body>
+</html>

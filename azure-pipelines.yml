@@ -1,0 +1,35 @@
+trigger:
+  - main
+
+pool:
+  vmImage: "ubuntu-latest"
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: "18.x"
+    displayName: "Instalar Node.js"
+
+  - script: npm install
+    displayName: "Instalar Dependencias"
+
+  - script: npm run test:unit
+    displayName: "Pruebas Unitarias y Fuzzing (Vitest + Fast-check)"
+
+  - script: npm run test:integration
+    displayName: "Pruebas de Integración (Supertest)"
+
+  - script: npx playwright install --with-deps
+    displayName: "Instalar Navegadores Playwright"
+
+  - script: |
+      npm start & 
+      npx wait-on http://localhost:3000 
+      npm run test:e2e
+    displayName: "Pruebas End-to-End (Playwright)"
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: "JUnit"
+      testResultsFiles: "**/test-results.xml"
+    condition: succeededOrFailed()
